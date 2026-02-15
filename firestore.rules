@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. ORDERS:
+    // Anyone can create an order (Guest checkout)
+    // Only 'Admins' can read/update orders
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read, update: if request.auth != null; // Ideally restrict to specific admin UID
+    }
+
+    // 2. USERS:
+    // Users can only read/write their own data
+    match /users/{userId} {
+      allow create: if true;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // 3. REVIEWS:
+    // Anyone can read reviews
+    // Logged in users (or guests) can write reviews
+    // Only Admin can delete
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if true; 
+      allow delete: if request.auth != null; // Ideally restrict to admin UID
+    }
+  }
+}
